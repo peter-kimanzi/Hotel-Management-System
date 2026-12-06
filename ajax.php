@@ -10,8 +10,10 @@ if (isset($_POST['login'])) {
         header('Location:login.php?empty');
     } else {
         $password = md5($password);
-        $query = "SELECT * FROM user WHERE username = '$email' OR email='$email' AND password='$password'";
-        $result = mysqli_query($connection, $query);
+        $stmt = mysqli_prepare($connection, "SELECT * FROM user WHERE (username = ? OR email = ?) AND password = ?");
+        mysqli_stmt_bind_param($stmt, "sss", $email, $email, $password);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
         if (mysqli_num_rows($result) == 1) {
             $user = mysqli_fetch_assoc($result);
             $_SESSION['username'] = $user['username'];
